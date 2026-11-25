@@ -9,13 +9,6 @@ return {
         input = {},
         picker = {
             sources = {
-                explorer = {
-                    -- unbind so the global <C-p> (file picker) works inside the explorer
-                    win = {
-                        list = { keys = { ["<c-p>"] = false, ["<Esc>"] = false } },
-                        input = { keys = { ["<c-p>"] = false, ["<Esc>"] = false } },
-                    },
-                },
                 diagnostics = {
                     -- filename first, like grep
                     format = function(item, picker)
@@ -76,21 +69,6 @@ return {
         },
     },
     keys = {
-        {
-            "<leader>e",
-            function()
-                local explorer = Snacks.picker.get({ source = "explorer" })[1]
-                if not explorer then
-                    Snacks.explorer()
-                elseif explorer:is_focused() then
-                    explorer:close()
-                else
-                    Snacks.explorer.reveal()
-                    explorer:focus("list")
-                end
-            end,
-            desc = "[E]xplorer",
-        },
         { "<C-p>", function() Snacks.picker.files({ hidden = true }) end, desc = "Find file in workspace" },
         { "<leader><space>", function() Snacks.picker.buffers() end, desc = "Find open buffers" },
         { "<leader>sg", function() Snacks.picker.grep({ hidden = true }) end, desc = "[S]earch: [G]rep over workspace" },
