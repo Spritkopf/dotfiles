@@ -1,0 +1,30 @@
+#!/bin/sh
+# GitHub Copilot AI-credit usage (100 credits = $1).
+# Default: human-readable line.  --waybar: JSON for a waybar custom module.
+TOKEN=$(jq -r 'to_entries[0].value.oauth_token' ~/.config/github-copilot/apps.json) || exit 1
+for i in 1 2 3 4 5; do
+  r=$(curl -s -H "Authorization: token $TOKEN" https://api.github.com/copilot_internal/user)
+  p=$(echo "$r" | jq -c '.quota_snapshots.premium_interactions')
+  [ "$(echo "$p" | jq .unlimited)" = false ] && break
+  sleep 2
+done
+
+if [ "$(echo "$p" | jq .unlimited)" != false ]; then
+  if [ "$1" = --waybar ]; then
+    echo '{"text":"󰚩 ?","tooltip":"Copilot API returned placeholder data","class":"unknown"}'
+    exit 0
+  fi
+  echo "API returned placeholder data (unlimited/stub); try again later" >&2; exit 2
+fi
+
+if [ "$1" = --waybar ]; then
+  echo "$r" | jq -c '(.quota_snapshots.premium_interactions) as $p
+    | ($p.credits_used / $p.entitlement * 100 | floor) as $pct
+    | {text: "󰚩 \($pct)%",
+       percentage: $pct,
+       tooltip: "\($p.credits_used) / \($p.entitlement) credits  ($\($p.credits_used/100) of $\($p.entitlement/100))\nresets \(.quota_reset_date)",
+       class: (if $pct >= 90 then "critical" elif $pct >= 75 then "warning" else "ok" end)}'
+else
+  echo "$p" | jq -r --arg reset "$(echo "$r" | jq -r .quota_reset_date)" \
+    '"\(.credits_used) / \(.entitlement) credits  ($\(.credits_used/100) of $\(.entitlement/100))  resets \($reset)"'
+fi

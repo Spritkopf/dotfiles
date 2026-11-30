@@ -33,6 +33,24 @@ window#waybar {
   min-height: 0px;
 }
 
+/* --- Copilot usage --- */
+#custom-copilot {
+  color: @fg;
+  min-width: 14px;
+  padding-left: 7px;
+  padding-right: 7px;
+  margin: 0 2px 0 2px;
+}
+#custom-copilot.warning {
+  color: @yellow;
+}
+#custom-copilot.critical {
+  color: @red;
+}
+#custom-copilot.unknown {
+  color: @overlay0;
+}
+
 window#waybar.hidden {
   opacity: 0.2;
 }
@@ -98,6 +116,7 @@ padding: 0px;
 #cpu,
 #battery,
 #network,
+#custom-copilot,
 #idle_inhibitor,
 #bluetooth,
 #pulseaudio,
