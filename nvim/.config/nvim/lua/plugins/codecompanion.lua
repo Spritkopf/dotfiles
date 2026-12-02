@@ -57,6 +57,10 @@ return {
                     },
                 },
                 panel = { enabled = false },
+                filetypes = {
+                    yaml = true,
+                    markdown = true,
+                },
             })
 
             vim.keymap.set("n", "<leader>ct", function() require("copilot.suggestion").toggle_auto_trigger() end,
